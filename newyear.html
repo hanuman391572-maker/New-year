@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheers to 2027! ✨</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .badge {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: #1a1a2e;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #ff9ff3, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .message-box {
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #f1f2f6;
+            transition: opacity 0.3s ease;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ff9ff3);
+            border: none;
+            padding: 12px 28px;
+            color: #1a1a2e;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="card">
+        <div class="badge">✨ WELCOME 2027 ✨</div>
+        <h1>Cheers to a New Chapter!</h1>
+        
+        <div class="message-box" id="messageText">
+            Wishing you 365 days of good vibes, zero drama, and endless reasons to smile. Let’s make 2027 unforgettable! 🥂
+        </div>
+
+        <button onclick="nextMessage()">Tap for Another Wish 💌</button>
+    </div>
+
+    <script>
+        // Collection of beautiful and funny lines without the word "Happy"
+        const wishes = [
+            "Wishing you 365 days of good vibes, zero drama, and endless reasons to smile. Let’s make 2027 unforgettable! 🥂",
+            "May your coffee be strong, your eyeliner be even, and your bank account grow faster than our overthinking in 2027! ☕✨",
+            "Here’s to another year of us laughing at our own jokes and surviving life's chaos together. Stay fabulous! 💃",
+            "Sending you a year full of glowing skin, spontaneous trips, and people who appreciate your magic. 🌟",
+            "New year, same iconic you! May 2027 bring you everything you deserve—and a little extra patience for dealing with me. 😂❤️",
+            "Cheers to fresh starts, big wins, and leaving all our bad decisions back in 2026! 🚀"
+        ];
+
+        let currentIndex = 0;
+        const messageBox = document.getElementById("messageText");
+
+        function nextMessage() {
+            // Fade out text
+            messageBox.style.opacity = 0;
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % wishes.length;
+                messageBox.innerText = wishes[currentIndex];
+                // Fade in new text
+                messageBox.style.opacity = 1;
+                burstConfetti();
+            }, 250);
+        }
+
+        // --- Simple Confetti Animation ---
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ["#ff6b6b", "#feca57", "#ff9ff3", "#54a0ff", "#1dd1a1"];
+
+        function createParticles(count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 2 + 1,
+                    speedX: Math.random() * 2 - 1
+                });
+            }
+        }
+
+        function burstConfetti() {
+            for (let i = 0; i < 30; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: (Math.random() - 0.5) * 10,
+                    speedX: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (p.y > canvas.height) {
+                    p.y = -10;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+            // Keep particle count manageable after bursts
+            if (particles.length > 150) {
+                particles.splice(0, particles.length - 100);
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        createParticles(80);
+        animate();
+    </script>
+</body>
+</html>
